@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareerPath AI</title>
+<style>
+:root{--bg:#f2f5f1;--card:#fff;--tx:#14213d;--mut:#5b6678;--pr:#0f766e;--bd:#d9e0d8;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#10171a;--card:#172126;--tx:#e8eef0;--mut:#9aa8ad;--bd:#27363c;--pr:#2dd4bf;--warn:#f59e0b}}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--pr) 16%,transparent),transparent),var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:16px}h1,h2{font-family:Georgia,serif;margin:.2em 0}
+.path{display:flex;gap:4px;margin:12px 0 20px;overflow-x:auto}.path button{flex:1;min-width:84px;border:0;border-top:4px solid var(--bd);background:none;color:var(--mut);padding:8px 2px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.path button.done{border-color:var(--pr);color:var(--tx)}.path button.on{border-color:var(--pr);color:var(--pr);font-weight:700}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:16px;margin:12px 0}
+label{display:block;font-size:14px;color:var(--mut);margin-top:10px}input,select,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.btn{background:var(--pr);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}.btn.alt{background:none;color:var(--pr);border:1px solid var(--pr)}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}.mut{color:var(--mut);font-size:14px}.tag{display:inline-block;border:1px solid var(--bd);border-radius:20px;padding:2px 10px;margin:2px;font-size:13px}
+.miss{color:var(--warn)}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top;font-size:14px}
+.task{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bd)}.task input{width:auto;margin-top:5px}.task.d span{text-decoration:line-through;color:var(--mut)}
+section{display:none}section.on{display:block}:focus-visible{outline:3px solid var(--pr);outline-offset:2px}
+.hero{display:flex;gap:36px;flex-wrap:wrap;align-items:center;min-height:82vh}.hero>div{flex:1;min-width:280px}
+.big{font:700 clamp(30px,6vw,46px)/1.1 Georgia,serif;margin:.3em 0}
+.trail{list-style:none;padding:0;margin:24px 0 0 8px;border-left:3px solid var(--pr)}.trail li{padding:0 0 16px 22px;position:relative}.trail li:before{content:"";position:absolute;left:-9px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--pr)}
+.tabs{display:flex;border-bottom:1px solid var(--bd);margin-bottom:6px}.tabs button{flex:1;background:none;border:0;border-bottom:3px solid transparent;padding:10px;font:inherit;color:var(--mut);cursor:pointer}.tabs button.on{color:var(--pr);border-color:var(--pr);font-weight:700}
+textarea{resize:vertical}
+</style></head><body><main>
+<div id="top"><button class="btn alt" style="float:right;margin:0" onclick="logout()">Log out</button><h1>CareerPath AI</h1><p class="mut">From career confusion to a plan you can follow.</p>
+<nav class="path" id="path"></nav></div>
+
+<section id="auth"><div class="hero"><div>
+<p class="mut">CareerPath AI</p><h2 class="big">Know where you stand. Know what to do next.</h2>
+<p class="mut">A personal study and career coach. It checks what you learned, plans your day and builds your roadmap.</p>
+<ul class="trail"><li><b>Discover</b> careers that fit your interests</li><li><b>Assess</b> your skills with a quick quiz</li><li><b>Plan</b> a roadmap built for your weekly hours</li><li><b>Practise</b> daily with your study agent and voice mentor</li></ul></div>
+<div class="card"><div class="tabs"><button id="tabreg" class="on" onclick="setMode('reg')">Create account</button><button id="tablog" onclick="setMode('log')">Log in</button></div>
+<div id="nmw"><label>Name<input id="rn" autocomplete="name"></label></div><label>Email<input id="re" type="email" autocomplete="email"></label>
+<label>Password<input id="rp" type="password" autocomplete="current-password" onkeydown="if(event.key=='Enter')submitAuth()"></label>
+<button class="btn" id="ab" style="width:100%" onclick="submitAuth()">Create account</button></div></div></section>
+
+<section id="profile"><div class="card"><h2>Your background</h2>
+<label>Education<input id="ed" placeholder="B.Tech Computer Science"></label>
+<div class="row"><label>Year<select id="yr"><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>Graduate</option></select></label>
+<label>Hours per week<input id="hr" type="number" value="10" min="1"></label><label>Weeks available<input id="wk" type="number" value="12" min="2" max="52"></label></div>
+<label>Interests<input id="in" placeholder="Artificial Intelligence, Problem Solving"></label>
+<label>Skills you already have (comma separated)<input id="sk" placeholder="Python, HTML, Git"></label>
+<label>Career goal (leave blank if not sure)<input id="go"></label>
+<button class="btn" onclick="saveProfile()">Save and continue</button></div></section>
+
+<section id="assess"><div class="card"><h2>Skill assessment</h2><p class="mut">A short quiz on the skills you listed.</p>
+<div id="quiz"></div><button class="btn" id="qb" onclick="loadQuiz()">Start quiz</button></div></section>
+
+<section id="careers"><div class="card"><h2>Recommended careers</h2><div id="cl"><button class="btn" onclick="loadCareers()">Get AI recommendations</button></div></div></section>
+
+<section id="gaps"><div class="card"><h2>Skill gap analysis</h2><div id="gl" class="mut">Choose a career first.</div></div></section>
+
+<section id="roadmap"><div class="card"><h2>Your roadmap</h2><button class="btn" onclick="genRoadmap()">Generate roadmap</button><div id="rl"></div></div></section>
+
+<section id="dash"><div class="card"><h2 id="dh">Progress</h2><div class="bar"><i id="pb" style="width:0"></i></div><p class="mut" id="pt"></p>
+<div id="tl"></div><div class="row"><button class="btn alt" onclick="genRoadmap()">Adapt roadmap to my progress</button><button class="btn alt" onclick="extras('projects')">Project ideas</button><button class="btn alt" onclick="extras('interview')">Interview prep</button></div><div id="ex"></div></div>
+<div class="card"><h2>Skill levels</h2><div id="sl" class="mut"></div></div></section>
+
+<section id="daily"><div class="card"><h2>Today's briefing</h2><p class="mut" id="dd"></p><p id="dtip"></p>
+<div class="row"><button class="btn" onclick="speakBrief()">Listen to briefing</button><button class="btn alt" onclick="loadDaily(1)">Refresh</button></div><div id="dl"></div></div></section>
+
+<section id="mentor"><div class="card"><h2>Voice mentor</h2><p class="mut">Ask me anything: concepts, doubts, interviews, projects. Speak or type.</p><p id="aiw" class="miss"></p>
+<div class="row"><label>Language<select id="lg"><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="kn-IN">Kannada</option></select></label>
+<label><input type="checkbox" id="rd" checked style="width:auto"> Read replies aloud</label></div>
+<div id="msgs"></div><div class="row"><input id="cm" placeholder="Type a question" onkeydown="if(event.key=='Enter')sendChat()"><button class="btn" id="mic" onclick="listen()">Speak</button><button class="btn alt" onclick="sendChat()">Send</button></div></div></section>
+
+<section id="agent"><div class="card"><h2>Your study agent</h2><p class="mut" id="stk"></p><p class="mut">Each day: review yesterday, then plan today.</p></div>
+<div class="card"><h2>Yesterday</h2><p class="mut" id="yp"></p>
+<label>What concepts did you learn yesterday?<textarea id="yc" rows="3" placeholder="For example: Python lists, loops, functions"></textarea></label>
+<div class="row"><button class="btn alt" onclick="dictate('yc')">Speak</button><button class="btn" onclick="recap()">Quiz me on these</button></div><div id="yq"></div><div id="yr2"></div></div>
+<div class="card"><h2>Today</h2>
+<label>What concepts will you cover today?<textarea id="tc" rows="3" placeholder="For example: Pandas, data cleaning"></textarea></label>
+<div class="row"><button class="btn alt" onclick="dictate('tc')">Speak</button><button class="btn" onclick="planToday()">Explain and plan</button></div><div id="tr"></div></div></section>
+
+<script>
+const S=[["auth","Register"],["profile","Skills"],["assess","Assess"],["careers","Careers"],["gaps","Gaps"],["roadmap","Roadmap"],["dash","Progress"],["agent","Study agent"],["daily","Daily"],["mentor","Mentor"]];
+let T=localStorage.getItem("t"),cur=T?"profile":"auth";
+const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function api(p,m="GET",b){const r=await fetch("/api/"+p,{method:m,headers:{"Content-Type":"application/json","x-token":T||""},body:b?JSON.stringify(b):undefined});
+ const j=await r.json();if(!r.ok){if(r.status==401&&T){localStorage.removeItem("t");T=null;go("auth")}alert(j.detail||"Something went wrong");throw j}return j}
+function busy(btn,f){return async(...a)=>{const t=btn.textContent;btn.disabled=true;btn.textContent="Working…";try{await f(...a)}finally{btn.disabled=false;btn.textContent=t}}}
+function go(s){cur=s;$("top").style.display=s=="auth"?"none":"";document.querySelectorAll("section").forEach(e=>e.classList.toggle("on",e.id==s));
+ const i=S.findIndex(x=>x[0]==s);$("path").innerHTML=S.map((x,k)=>`<button class="${k<i?"done":k==i?"on":""}" onclick="${T||k==0?`go('${x[0]}')`:""};if(typeof hook=='function')hook('${x[0]}')">${x[1]}</button>`).join("");hook(s)}
+function hook(s){if(!T)return;if(s=="daily")loadDaily();if(s=="agent")loadAgent();if(s=="dash")loadDash();if(s=="roadmap")loadDash(true)}
+async function auth(p,b){const r=await api(p,"POST",b);T=r.token;localStorage.setItem("t",T);const m=await api("me");
+ $("ed").value=m.education;$("in").value=m.interests;$("go").value=m.goal;$("sk").value=m.skills.join(", ");if(m.year)$("yr").value=m.year;$("hr").value=m.hours;$("wk").value=m.weeks;go("profile")}
+const reg=()=>auth("register",{name:$("rn").value,email:$("re").value,password:$("rp").value}),login=()=>auth("login",{email:$("re").value,password:$("rp").value});
+async function saveProfile(){await api("profile","POST",{education:$("ed").value,year:$("yr").value,interests:$("in").value,goal:$("go").value,hours:+$("hr").value,weeks:+$("wk").value,skills:$("sk").value.split(",")});go("assess")}
+async function loadQuiz(){const r=await busy($("qb"),async()=>{const q=(await api("assessment")).questions;
+ if(!q.length){$("quiz").innerHTML='<p class="mut">No quiz available for these skills. Continue to careers.</p><button class="btn" onclick="go(\'careers\')">Continue</button>';return}
+ $("quiz").innerHTML=q.map((x,i)=>`<div class="card"><b>${esc(x.q)}</b> <span class="tag">${esc(x.skill)}</span>${x.options.map((o,k)=>`<label><input type="radio" name="q${i}" value="${k}" style="width:auto"> ${esc(o)}</label>`).join("")}</div>`).join("")+`<button class="btn" onclick="submitQuiz(${q.length})">Submit answers</button>`;$("qb").style.display="none"})();}
+async function submitQuiz(n){const a=[...Array(n)].map((_,i)=>{const c=document.querySelector(`input[name=q${i}]:checked`);return c?+c.value:-1});
+ const r=await api("assessment","POST",{answers:a});$("quiz").innerHTML="<h2>Results</h2>"+bars(r.scores)+'<button class="btn" onclick="go(\'careers\')">See career matches</button>'}
+const bars=s=>Object.entries(s).map(([k,v])=>`<p>${esc(k)} — ${v}%</p><div class="bar"><i style="width:${v}%"></i></div>`).join("")||"<p class='mut'>No scores yet.</p>";
+async function loadCareers(){const b=document.querySelector("#cl button");await busy(b,async()=>{const r=await api("careers","POST");
+ $("cl").innerHTML=r.careers.map(c=>`<div class="card"><h2>${esc(c.role)} <span class="tag">${esc(c.fit)}% fit</span></h2><p>${esc(c.why)}</p><p class="mut">Next step: ${esc(c.next_step)}</p>${(c.skills||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}<br><button class="btn" onclick="pick('${esc(c.role)}')">Choose this career</button></div>`).join("")})()}
+async function pick(r){const a=await api("select-role","POST",{role:r});
+ $("gl").innerHTML=`<h2>${esc(a.role)}</h2><div class="bar"><i style="width:${a.readiness}%"></i></div><p class="mut">Readiness ${a.readiness}%</p><p>${esc(a.summary)}</p>
+ <p><b>Strengths</b><br>${a.strong.map(s=>`<span class="tag">${esc(s)}</span>`).join("")||"None yet"}</p><p><b>Needs practice</b><br>${a.weak.map(s=>`<span class="tag">${esc(s)}</span>`).join("")||"None"}</p>
+ <p><b class="miss">Missing</b><br>${a.missing.map(s=>`<span class="tag miss">${esc(s)}</span>`).join("")||"None"}</p><button class="btn" onclick="go('roadmap')">Build my roadmap</button>`;go("gaps")}
+async function genRoadmap(){await api("roadmap","POST");await loadDash(true);if(cur!="dash")go("dash")}
+async function loadDash(rm){const d=await api("dashboard");
+ const t=d.tasks.map(x=>`<tr><td>${esc(x.weeks)}</td><td><b>${esc(x.focus)}</b><br>${esc(x.activity)}</td><td>${esc(x.milestone)}</td></tr>`).join("");
+ $("rl").innerHTML=d.tasks.length?`<table><tr><th>Timeline</th><th>Learning focus</th><th>Milestone</th></tr>${t}</table><button class="btn" onclick="go('dash')">Start tracking</button>`:"";
+ $("dh").textContent=d.role?`Progress toward ${d.role}`:"Progress";$("pb").style.width=d.progress+"%";$("pt").textContent=d.tasks.length?`${d.progress}% of milestones completed`:"Generate a roadmap to start tracking.";
+ $("tl").innerHTML=d.tasks.map(x=>`<div class="task ${x.done?"d":""}"><input type="checkbox" ${x.done?"checked":""} onchange="tick(${x.id},this.checked)" aria-label="Done"><span><b>${esc(x.weeks)}: ${esc(x.focus)}</b><br>${esc(x.activity)}</span></div>`).join("");
+ $("sl").innerHTML=bars(d.scores)+(d.analysis?`<p>Role readiness: <b>${d.analysis.readiness}%</b></p>`:"")}
+async function tick(id,v){await api("task/"+id,"POST",{done:v});loadDash()}
+async function extras(k){const r=await api("extras/"+k);$("ex").innerHTML=`<h2>${k=="projects"?"Project ideas":"Interview prep"}</h2>`+r.items.map(i=>`<div class="card"><b>${esc(i.title)}</b><p>${esc(i.desc)}</p>${(i.skills||[]).map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>`).join("")}
+
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=$("lg").value;speechSynthesis.speak(u)}
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Voice input works in Chrome or Edge. You can still type.");return}
+ const r=new R();r.lang=$("lg").value;$("mic").textContent="Listening…";r.onresult=e=>{$("cm").value=e.results[0][0].transcript;sendChat()};r.onend=()=>$("mic").textContent="Speak";r.onerror=()=>{};r.start()}
+function addMsg(w,t){$("msgs").insertAdjacentHTML("beforeend",`<p><b>${w}:</b> ${esc(t)}</p>`);$("msgs").lastElementChild.scrollIntoView()}
+let hist=[];
+async function sendChat(){const m=$("cm").value.trim();if(!m)return;addMsg("You",m);$("cm").value="";const r=await api("chat","POST",{message:m,lang:$("lg").value,history:hist.slice(-6)});
+ hist.push("Student: "+m,"Mentor: "+r.reply);addMsg("Mentor",r.reply);$("aiw").textContent=r.ai?"":"AI is unavailable ("+r.error+"). This is a basic reply.";if($("rd").checked)say(r.reply)}
+let brief="";
+async function loadDaily(f){const d=await api("daily"+(f?"?refresh=1":""));$("dd").textContent=d.day;$("dtip").innerHTML="<b>Suggestion for today:</b> "+esc(d.tip);
+ brief="Here is your briefing. "+d.tip+" "+d.items.map(i=>i.title+". "+i.action).join(" ");
+ $("dl").innerHTML=d.items.length?d.items.map(i=>`<div class="card"><b>${esc(i.title)}</b><p>${esc(i.why)}</p><p class="mut">Do today: ${esc(i.action)}</p>${/^https?:/.test(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener">Open source</a>`:""}</div>`).join(""):'<p class="mut">No updates could be loaded. Check your internet connection and refresh.</p>'}
+function speakBrief(){if(brief){$("lg").value=$("lg").value;say(brief)}}
+
+let mode="reg",QS=[],TI=[];
+function setMode(x){mode=x;$("nmw").style.display=x=="reg"?"":"none";$("tabreg").classList.toggle("on",x=="reg");$("tablog").classList.toggle("on",x=="log");$("ab").textContent=x=="reg"?"Create account":"Log in"}
+function submitAuth(){mode=="reg"?reg():login()}
+function logout(){localStorage.removeItem("t");T=null;go("auth")}
+function dictate(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Voice input works in Chrome or Edge. You can still type.");return}
+ const r=new R();r.lang=$("lg").value;r.onresult=e=>{const el=$(id);el.value=(el.value?el.value+" ":"")+e.results[0][0].transcript};r.start()}
+async function loadAgent(){const s=await api("agent/state");$("stk").textContent=s.streak?s.streak+"-day study streak":"Start your streak today";
+ $("yp").textContent=s.yesterday_plan?"You planned this yesterday: "+s.yesterday_plan:"";if(s.yesterday_plan&&!$("yc").value)$("yc").value=s.yesterday_plan;
+ if(s.today&&s.today.today_concepts&&!$("tc").value)$("tc").value=s.today.today_concepts}
+async function recap(){$("yq").innerHTML='<p class="mut">Preparing your questions…</p>';$("yr2").innerHTML="";const r=await api("agent/recap","POST",{concepts:$("yc").value});QS=r.questions;
+ $("yq").innerHTML=QS.map((q,i)=>`<div class="card"><span class="tag">${esc(q.concept)}</span><p><b>${esc(q.q)}</b></p><textarea id="aq${i}" rows="3" placeholder="Your answer"></textarea><button class="btn alt" onclick="dictate('aq${i}')">Speak answer</button> <button class="btn alt" onclick="say(QS[${i}].q)">Read question</button></div>`).join("")+'<button class="btn" onclick="evalAns()">Check my answers</button>'}
+async function evalAns(){$("yr2").innerHTML='<p class="mut">Checking your answers…</p>';const r=await api("agent/evaluate","POST",{answers:QS.map((_,i)=>$("aq"+i).value)});
+ $("yr2").innerHTML=`<div class="card"><h2>Score: ${esc(r.average)}%</h2><p>${esc(r.overall)}</p>`+r.results.map(x=>`<p><b>${esc(x.concept)}</b>: ${esc(x.score)}%<br>${esc(x.feedback)}${x.correct?`<br><span class="mut">Key points: ${esc(x.correct)}</span>`:""}</p>`).join("")+(r.revise.length?`<p class="miss"><b>Revise:</b> ${r.revise.map(esc).join(", ")}</p>`:"")+"</div>";if($("rd").checked)say(r.overall)}
+async function planToday(){$("tr").innerHTML='<p class="mut">Preparing your plan…</p>';const r=await api("agent/today","POST",{concepts:$("tc").value});TI=r.items;
+ $("tr").innerHTML=`<div class="card"><b>Today's plan:</b> ${esc(r.plan)}</div>`+TI.map((i,k)=>`<div class="card"><h2>${esc(i.concept)}</h2><p>${esc(i.explain)}</p><p><b>Example:</b> ${esc(i.example)}</p>${(i.prereqs||[]).length?`<p><b>Know first:</b> ${i.prereqs.map(esc).join(", ")}</p>`:""}<p><b>You will need:</b> ${(i.requirements||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</p><p><b>Practice:</b> ${esc(i.practice)}</p><button class="btn alt" onclick="say(TI[${k}].explain)">Read aloud</button></div>`).join("")}
+setMode("reg");
+go(cur);
+</script></main></body></html>
