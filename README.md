@@ -2,7 +2,7 @@
 
 AI-powered career development platform for students: register, list skills, take an assessment, get AI career recommendations, see skill gaps, receive a personalised roadmap, and track progress.
 
-**Demo video:** <add Google Drive link here>
+**Demo video:** <[(https://drive.google.com/file/d/1jKuozVB44RiCGwUbCU_Ji0fjFCjl8WS-/view?)]>
 
 ## Flow
 Register → Profile and skills → Skill quiz → AI career recommendations → Skill gap analysis → AI roadmap → Task tracking (roadmap adapts to completed tasks) → Project ideas and interview prep.
